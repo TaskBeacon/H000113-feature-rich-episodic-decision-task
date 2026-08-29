@@ -1,0 +1,20 @@
+id: H000113
+slug: feature-rich-episodic-decision-task
+title: Feature-Rich Episodic Decision Task
+acquisition: behavior
+variant: html
+license: MIT
+language: Chinese
+canonical: false
+cognitive_domain: [episodic-memory, flexible-decision-making, value-based-choice, working-memory]
+maturity: smoke_tested
+version:
+  release_tag: v0.1.0
+contracts:
+  taps: v0.2.0
+runtime:
+  profile: web
+evidence:
+  - https://doi.org/10.1038/s41562-025-02383-3
+  - https://github.com/jonathanicholas/nm2025_emdm
+maintainer: [TaskBeacon]

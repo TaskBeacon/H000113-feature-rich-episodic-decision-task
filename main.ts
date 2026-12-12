@@ -12,7 +12,7 @@ import {
 } from "psyflow-web";
 
 import { runTrial } from "./src/run_trial";
-import { generateSessionPlan, type PhasePlan, type SettingsView } from "./src/utils";
+import { stableSeed, generateSessionPlan, type PhasePlan, type SettingsView } from "./src/utils";
 
 const TASK_ID = "H000113-feature-rich-episodic-decision-task";
 
@@ -89,7 +89,8 @@ function compilePlan(
   roundIndex: number,
   totalRounds: number,
   settings: SettingsView,
-  stimBank: StimBank
+  stimBank: StimBank,
+  provenance: Record<string, unknown>
 ): CompiledTrial {
   const blockId = `round_${String(roundIndex).padStart(2, "0")}_${plan.stage}`;
   const trial = new TrialBuilder({
@@ -98,6 +99,7 @@ function compilePlan(
     trial_index: trialIndex,
     condition: plan.condition_id
   });
+  for (const [key, value] of Object.entries(provenance)) trial.setTrialState(key, value);
   const triggers = settings.triggers as Record<string, number>;
   const continueKey = String(settings.continue_key);
   const isFirstInStage = stageIndex === 0;
@@ -105,14 +107,14 @@ function compilePlan(
 
   if (roundIndex === 1 && plan.stage === "encoding" && isFirstInStage) {
     signalUnit(trial, "experiment_start", triggers.experiment_start);
-    waitScreenUnit(trial, stimBank, "instruction_general", "instruction_general", continueKey);
+    waitScreenUnit(trial, stimBank, "instruction_general", "instruction_general", continueKey, undefined, triggers.instruction_general);
   }
   if (plan.stage === "encoding" && isFirstInStage) {
     signalUnit(trial, "round_start", triggers.round_start);
     waitScreenUnit(trial, stimBank, "round_intro", "round_intro", continueKey, {
       round_index: roundIndex,
       total_rounds: totalRounds
-    });
+    }, triggers.round_intro);
   }
   if (isFirstInStage) {
     const instructionByStage: Partial<Record<PhasePlan["stage"], string>> = {
@@ -134,10 +136,9 @@ function compilePlan(
   if (plan.stage === "value_recall" && isLastInStage) {
     signalUnit(trial, "round_end", triggers.round_end);
     if (roundIndex < totalRounds) {
-      waitScreenUnit(trial, stimBank, "round_break", "round_break", continueKey);
+      waitScreenUnit(trial, stimBank, "round_break", "round_break", continueKey, undefined, triggers.round_break);
     } else {
-      signalUnit(trial, "good_bye_onset", triggers.good_bye);
-      waitScreenUnit(trial, stimBank, "good_bye", "good_bye", continueKey);
+      waitScreenUnit(trial, stimBank, "good_bye", "good_bye", continueKey, undefined, triggers.good_bye);
       signalUnit(trial, "experiment_end", triggers.experiment_end);
     }
   }
@@ -146,11 +147,22 @@ function compilePlan(
 
 export function buildTrials(
   subjectData: Record<string, string | number>,
-  settings: SettingsView,
+  base: SettingsView,
   stimBank: StimBank
 ): CompiledTrial[] {
   reset_trial_counter();
-  const plan = generateSessionPlan(settings, subjectData.subject_id);
+  const demo = subjectData.preview_mode === "demo";
+  const settings = demo ? Object.assign(new TaskSettings(), base, base.demo_settings) : base;
+  const subjectId = subjectData.subject_id ?? (demo ? "demo" : "");
+  if (!String(subjectId).trim()) throw new Error("Missing subject_id");
+  const plan = generateSessionPlan(settings, subjectId);
+  const scheduleSeed = plan[0].encoding[0].plan_seed;
+  const provenance = {
+    subject_id: subjectId,
+    run_mode: demo ? "demo" : "human",
+    synthetic_fixture: demo,
+    schedule_seed: scheduleSeed
+  };
   const trials: CompiledTrial[] = [];
   let trialIndex = 0;
   let blockIdx = 0;
@@ -169,7 +181,13 @@ export function buildTrials(
             round.round_index,
             plan.length,
             settings,
-            stimBank
+            stimBank,
+            {
+              ...provenance,
+              block_seed: stage === "distractor"
+                ? stableSeed(scheduleSeed, round.round_index, "distractor")
+                : scheduleSeed
+            }
           )
         );
         trialIndex += 1;

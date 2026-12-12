@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import configText from "../config/config.yaml?raw";
 
 import { describe, expect, it } from "vitest";
 import { parsePsyflowConfig } from "psyflow-web";
@@ -12,8 +11,7 @@ import {
   validItemSubsets
 } from "../src/utils.ts";
 
-const configPath = join(process.cwd(), "config", "config.yaml");
-const settings = parsePsyflowConfig(readFileSync(configPath, "utf8")).task_config;
+const settings = parsePsyflowConfig(configText).task_config;
 
 describe("H000113 constrained session planning", () => {
   it("enumerates only 3/2/1 color and category subsets", () => {

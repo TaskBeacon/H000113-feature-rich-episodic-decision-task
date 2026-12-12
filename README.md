@@ -30,3 +30,13 @@ The notification workflow requires `TASKBEACON_ORG_DISPATCH_TOKEN`. For a fine-g
 - Author materials: https://github.com/jonathanicholas/nm2025_emdm
 
 Item pictograms are adapted from OpenMoji and remain available under CC BY-SA 4.0; see [`assets/README.md`](assets/README.md).
+
+## Analysis and validation profiles
+
+Research runs contain five rounds of 79 rows each. Each row includes `subject_id`, `run_mode`, `synthetic_fixture`, `schedule_seed` and `block_seed`. Filter to `run_mode=human` for analysis. The schedule seed controls the linked episode plan. The 2-back stream uses a separate derived seed per round.
+
+On offers, `accepted` is missing on timeout, false for rejection and true for acceptance. Only acceptance earns the signed sum. Value recall requires Enter and one nonzero digit with an optional sign. A submitted malformed entry is `invalid`. An unsubmitted draft is a timeout. Neither receives a recalled value or absolute error.
+
+Use `preview_mode=demo` in the runner for one 25-row round with six 2-back letters and shortened windows. The demo has a distinct plan seed and leaves human settings intact. Free recall remains self-paced. Press Space on instructions, F/J for choices and Enter for recall. Browser block seeds identify the plan stream or the derived letter stream.
+
+Python uses BLAKE2b-64 and random.sample. The web version uses 32-bit FNV-1a and shuffled prefixes. Reproduce a participant schedule within its original platform and version. Identical participant IDs do not imply identical draws across platforms.

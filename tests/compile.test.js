@@ -1,12 +1,11 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import configText from "../config/config.yaml?raw";
 
 import { describe, expect, it } from "vitest";
 import { StimBank, TaskSettings, parsePsyflowConfig } from "psyflow-web";
 
 import { buildTrials } from "../main.ts";
 
-const parsed = parsePsyflowConfig(readFileSync(join(process.cwd(), "config", "config.yaml"), "utf8"));
+const parsed = parsePsyflowConfig(configText);
 const settings = TaskSettings.from_dict(parsed.task_config);
 settings.triggers = parsed.trigger_config;
 const stimBank = new StimBank(parsed.stim_config);
@@ -58,4 +57,32 @@ describe("H000113 compiled web contract", () => {
     expect(valueStage.duration).toBe(15);
     expect(valueStage.response_cfg.keys).toEqual(["return"]);
   });
+});
+
+function reduce(trial, units) {
+  const row = { ...trial.trial_state };
+  for (const finalize of trial.finalizers) {
+    finalize({units}, {getReducedRows: () => []}, {setTrialState: (key, value) => {row[key] = value;}});
+  }
+  return row;
+}
+
+it("isolates the short demo and scores only submitted values", () => {
+  const demo = buildTrials({subject_id: 113, preview_mode: "demo"}, settings, stimBank);
+  expect(demo).toHaveLength(25);
+  expect(demo.every(t => t.trial_state.synthetic_fixture && t.trial_state.run_mode === "demo")).toBe(true);
+  expect(settings.total_rounds).toBe(5);
+  const human = buildTrials({subject_id: 113}, settings, stimBank);
+  expect(human).toHaveLength(395);
+  expect(human[0].trial_state.synthetic_fixture).toBe(false);
+  expect(human[0].trial_state.schedule_seed).not.toBe(demo[0].trial_state.schedule_seed);
+  const probe = demo.find(t => t.condition === "value_recall");
+  expect(reduce(probe, {value_recall:{response_text:"5"}})).toMatchObject({
+    outcome:"timeout", response_text:"", recalled_value:null, absolute_error:null, response_correct:false
+  });
+  expect(reduce(probe, {value_recall:{response:"enter", response_text:"0"}}).outcome).toBe("invalid");
+  expect(reduce(probe, {value_recall:{response:"enter", response_text:"-4"}}).recalled_value).toBe(-4);
+  const offer = demo.find(t => t.condition.startsWith("decision_"));
+  expect(reduce(offer, {})).toMatchObject({accepted:null, earned_points:0, timed_out:true});
+  expect(reduce(offer, {decision_offer:{response:"j"}})).toMatchObject({accepted:false, timed_out:false});
 });

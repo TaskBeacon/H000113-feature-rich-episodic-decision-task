@@ -24,11 +24,25 @@ task:
   language: Chinese
   seed_mode: same_within_sub
   overall_seed: 113113
-  plan_seed: 20260123
-  total_blocks: 1
+  plan_seed: 113113
+  demo_settings:
+    plan_seed: 113114
+    total_blocks: 1
+    total_rounds: 1
+    total_trials: 25
+    trial_per_block: 25
+    trials_per_block: 25
+    item_preview_s: 0.2
+    item_value_s: 0.6
+    attention_window_s: 1.5
+    distractor_trial_s: 0.6
+    distractor_total_s: 3.6
+    decision_window_s: 2.0
+    value_recall_window_s: 3.0
+  total_blocks: 5
   total_trials: 395
-  trial_per_block: 395
-  trials_per_block: 395
+  trial_per_block: 79
+  trials_per_block: 79
   total_rounds: 5
   items_per_round: 6
   decisions_per_round: 6
@@ -79,11 +93,11 @@ timing:
   value_recall_window_s: 15.0
 
 stimuli:
-  instruction_general: {type: text, font: SimHei, text: "多特征情景决策任务\n\n任务包含 5 个彼此独立的轮次。每轮请记住 6 个项目及点数。之后会临时指定一个颜色或类别；请把本轮所有匹配项目的点数相加，再决定接受或拒绝。\n\n最后还要回忆项目及点数。按空格键继续。", color: "#111827", height: 28, pos: [0, 0]}
+  instruction_general: {type: text, font: SimHei, text: "多特征情景决策任务\n\n各轮独立。以彩色方框判断颜色，以图标判断类别。每轮请记住 6 个项目及点数。之后会临时指定一个颜色或类别；请把本轮所有匹配项目的点数相加，再决定接受或拒绝。\n\n最后还要回忆项目及点数。按空格键继续。", color: "#111827", height: 28, pos: [0, 0]}
   round_intro: {type: text, font: SimHei, text: "第 {round_index} / {total_rounds} 轮\n\n本轮与此前各轮独立。按空格键继续。", color: "#111827", height: 34, pos: [0, 0]}
-  instruction_encoding: {type: text, font: SimHei, text: "阶段 1：事件编码\n\n每个项目先单独出现 1 秒，随后与点数共同出现 6 秒。紧接着出现两个点数：按 F 选择左侧，按 J 选择右侧。\n\n按空格键开始。", color: "#111827", height: 28, pos: [0, 0]}
-  instruction_distractor: {type: text, font: SimHei, text: "阶段 2：2-back 干扰任务\n\n若当前字母与前面第 2 个字母相同，按 J；否则按 F。\n\n按空格键开始。", color: "#111827", height: 30, pos: [0, 0]}
-  instruction_decision: {type: text, font: SimHei, text: "阶段 3：报价决策\n\n屏幕显示一个颜色或类别特征。把本轮所有匹配项目的点数相加：总值为正按 F 接受，总值为负按 J 拒绝。每个报价最多 7.5 秒。\n\n按空格键开始。", color: "#111827", height: 28, pos: [0, 0]}
+  instruction_encoding: {type: text, font: SimHei, text: "阶段 1：事件编码\n\n每个项目先单独出现，随后与点数共同出现。紧接着出现两个点数：按 F 选择左侧，按 J 选择右侧。\n\n按空格键开始。", color: "#111827", height: 28, pos: [0, 0]}
+  instruction_distractor: {type: text, font: SimHei, text: "阶段 2：2-back 干扰任务\n\n若当前字母与前面第 2 个字母相同，按 J；否则按 F。前两个字母均按 F。\n\n按空格键开始。", color: "#111827", height: 30, pos: [0, 0]}
+  instruction_decision: {type: text, font: SimHei, text: "阶段 3：报价决策\n\n屏幕显示一个颜色或类别特征。把本轮所有匹配项目的点数相加：总值为正按 F 接受，总值为负按 J 拒绝。接受获得总值，拒绝得 0 分。\n\n按空格键开始。", color: "#111827", height: 28, pos: [0, 0]}
   instruction_memory: {type: text, font: SimHei, text: "阶段 4：记忆测试\n\n先输入本轮见过的项目名称，用逗号分隔，按回车键提交。随后逐个输入项目的带正负号点数并按回车键。\n\n按空格键开始。", color: "#111827", height: 28, pos: [0, 0]}
   round_break: {type: text, font: SimHei, text: "本轮结束。\n\n可以短暂休息；准备好后按空格键进入下一轮。", color: "#111827", height: 34, pos: [0, 0]}
   good_bye: {type: text, font: SimHei, text: "任务完成，感谢参与。\n\n按空格键退出。", color: "#111827", height: 34, pos: [0, 0]}
@@ -114,23 +128,23 @@ stimuli:
   accept_option: {type: text, font: SimHei, text: "F　接受", color: "#047857", height: 42, pos: [-250, -140]}
   reject_option: {type: text, font: SimHei, text: "拒绝　J", color: "#B91C1C", height: 42, pos: [250, -140]}
   free_recall_title: {type: text, font: SimHei, text: 请回忆本轮见过的 6 个项目, color: "#111827", height: 34, pos: [0, 170]}
-  free_recall_entry: {type: textbox, text: "", placeholder: "例如：青蛙，背包，香蕉……", maxLength: 120, font: SimHei, letterHeight: 30, size: [860, 82], pos: [0, 10], color: "#111827", borderColor: "#6B7280", fillColor: "#FFFFFF", borderWidth: 2, alignment: center, editable: true}
+  free_recall_entry: {type: textbox, text: "", placeholder: "用逗号分隔，最多填写六项", maxLength: 120, font: SimHei, letterHeight: 30, size: [860, 82], pos: [0, 10], color: "#111827", borderColor: "#6B7280", fillColor: "#FFFFFF", borderWidth: 2, alignment: center, editable: true}
   free_recall_hint: {type: text, font: SimHei, text: 用逗号分隔项目名称；想不起更多时按回车键提交, color: "#4B5563", height: 24, pos: [0, -115]}
   value_recall_prompt: {type: text, font: SimHei, text: 这个项目值多少点？, color: "#111827", height: 30, pos: [0, -210]}
-  value_recall_entry: {type: textbox, text: "", placeholder: "+6", maxLength: 3, font: SimHei, letterHeight: 34, size: [300, 68], pos: [0, -275], color: "#111827", borderColor: "#6B7280", fillColor: "#FFFFFF", borderWidth: 2, alignment: center, editable: true}
+  value_recall_entry: {type: textbox, text: "", placeholder: "", maxLength: 3, font: SimHei, letterHeight: 34, size: [300, 68], pos: [0, -275], color: "#111827", borderColor: "#6B7280", fillColor: "#FFFFFF", borderWidth: 2, alignment: center, editable: true}
   value_recall_hint: {type: text, font: SimHei, text: 输入 -9 至 +9 的非零整数，按回车键提交, color: "#4B5563", height: 22, pos: [0, -330]}
 
 triggers:
   map:
     experiment_start: 1
-    experiment_end: 2
-    round_start: 3
+    instruction_general: 2
+    round_intro: 3
     instruction_encoding: 4
     instruction_distractor: 5
     instruction_decision: 6
     instruction_memory: 7
-    block_start: 60
-    block_end: 61
+    round_break: 8
+    round_start: 10
     encoding_item_onset: 11
     encoding_value_onset: 12
     attention_check_onset: 13
@@ -151,7 +165,10 @@ triggers:
     value_recall_submit: 44
     value_recall_timeout: 45
     round_end: 50
+    block_start: 60
+    block_end: 61
     good_bye: 90
+    experiment_end: 99
   driver: {type: mock, print_codes: true}
   policy: {strict: false}
   timing: {post_delay_s: 0.001}

@@ -328,7 +328,7 @@ export function generateSessionPlan(settings: SettingsView, participantId: unkno
 
 export function parseRecalledValue(value: unknown): number | null {
   const text = String(value ?? "").trim().replace(/−/gu, "-");
-  if (!/^[+-]?\d+$/u.test(text)) return null;
+  if (!/^[+-]?[1-9]$/u.test(text)) return null;
   const parsed = Number.parseInt(text, 10);
   return parsed >= -9 && parsed <= 9 && parsed !== 0 ? parsed : null;
 }

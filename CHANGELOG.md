@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+- Exclude unsubmitted memory drafts from scoring and distinguish decision omissions from rejection.
+- Add participant, mode, fixture and seed metadata. Clarify color cues and the first two nonmatches.
+- Isolate the 25-row demo, align lifecycle codes and remove memory answer hints.
+
 ## 0.1.0 — 2026-08-29
 
 - Added the browser-native port aligned to canonical T000113.

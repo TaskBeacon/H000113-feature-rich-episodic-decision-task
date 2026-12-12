@@ -194,7 +194,7 @@ export function runTrial(
         response_rt: typeof state.rt === "number" ? state.rt : null,
         response_correct: response === plan.correct_key,
         timed_out: !response,
-        accepted,
+        accepted: response ? accepted : null,
         earned_points: earned,
         round_score: roundScore,
         session_score: sessionScore,
@@ -221,7 +221,9 @@ export function runTrial(
       const recalled = parseFreeRecall(responseText);
       const row = {
         ...baseRow(trial, plan, blockIdx),
-        response_key: response || submitKey,
+        response_key: response,
+        response_rt: typeof state.rt === "number" ? state.rt : null,
+        response_trigger: triggers.free_recall_submit,
         response_text: responseText,
         response_texts: recalled,
         recalled_nonempty_count: recalled.length,
@@ -252,7 +254,7 @@ export function runTrial(
   trial.finalize((snapshot, _runtime, helpers) => {
     const state = unitState(snapshot, "value_recall");
     const response = responseKey(state, submitKey);
-    const text = typeof state.response_text === "string" ? state.response_text : "";
+    const text = response === submitKey && typeof state.response_text === "string" ? state.response_text : "";
     const recalledValue = parseRecalledValue(text);
     const row = {
       ...baseRow(trial, plan, blockIdx),
@@ -263,7 +265,7 @@ export function runTrial(
       response_correct: recalledValue === plan.reward,
       absolute_error: recalledValue == null ? null : Math.abs(recalledValue - plan.reward),
       timed_out: !response,
-      outcome: !response ? "timeout" : recalledValue === plan.reward ? "correct" : "incorrect"
+      outcome: !response ? "timeout" : recalledValue == null ? "invalid" : recalledValue === plan.reward ? "correct" : "incorrect"
     };
     Object.entries(row).forEach(([key, value]) => helpers.setTrialState(key, value));
   });
